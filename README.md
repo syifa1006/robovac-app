@@ -49,3 +49,10 @@ Ganti tampilan cukup di `index.html`. Nama aplikasi ada di `res/values/strings.x
 ## Catatan
 - Proyek ini belum di-build di sini, karena server unduhan Android SDK/Gradle diblokir dari tempat saya membuatnya. Kode Java sudah dicek kompilasinya terhadap API Android, dan tampilannya sudah dicoba dengan firmware RoboVac yang disimulasikan. Kalau build gagal, kirimkan pesan error-nya.
 - Notifikasi berjalan selama aplikasi terbuka atau masih di latar. Kalau aplikasi ditutup paksa, notifikasi berhenti.
+
+
+## Perubahan v1.1
+- Riwayat: filter **Periode** (hari ini, 7 hari, 30 hari, atau semua), dan **grafik cakupan per hari** (14 hari terakhir, per ruang yang dipilih).
+- Riwayat: **Catatan sesi** untuk menulis keterangan pada sesi tertentu. Catatan ikut tersimpan di CSV.
+- Peta: ruang diberi tanda status (✓ bersih, ! belum bersih, … sedang dibersihkan).
+- Tombol Hentikan dibuat lebar dan diberi jarak dari tombol lain.
