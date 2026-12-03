@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Robot vacuum dilihat dari atas: badan bulat, bumper oranye, sensor -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#EEF1F4" android:pathData="M54,30a24,24 0 1,0 0.01,0z" />
+    <path android:strokeColor="#D0631C" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M33.5,41.5A24,24 0 0,1 74.5,41.5" />
+    <path android:fillColor="#1D2731" android:pathData="M46,40h16v6h-16z" />
+    <path android:fillColor="#D0631C" android:pathData="M54,52a6,6 0 1,0 0.01,0z" />
+    <path android:fillColor="#1D2731" android:pathData="M30,50h4v12h-4zM74,50h4v12h-4z" />
+</vector>

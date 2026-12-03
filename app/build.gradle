@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'id.robovac.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'id.robovac.app'
+        minSdk 26          // Android 8.0 ke atas
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // APK release memakai kunci debug supaya langsung bisa dipasang (untuk tugas/demo).
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

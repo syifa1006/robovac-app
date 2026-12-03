@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RoboVac</title>
+<style>
+:root{--bg:#eef1f4;--card:#ffffff;--ink:#17202a;--mut:#5a6878;--line:#d3dae2;--acc:#d0631c;--ok:#1d8348;--okb:#e2f3e8;--bad:#bf3326;--badb:#fbe5e2;--warn:#a8670f;--warnb:#fbf0dc;--info:#2263c7;--infob:#e3ecfa;--unk:#cfd6de;--free:#ffffff;--occ:#1d2731;--nav:#ffffff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12171d;--card:#1b222a;--ink:#e6ebf0;--mut:#9aa7b5;--line:#2e3842;--acc:#f08a45;--ok:#4cc27f;--okb:#173325;--bad:#f0715f;--badb:#3d1d1a;--warn:#e3a64a;--warnb:#3a2c14;--info:#79a8f0;--infob:#1b2a40;--unk:#2a333d;--free:#e9edf1;--occ:#f2f5f8;--nav:#1b222a;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.app{max-width:520px;margin:0 auto;padding:12px 12px 16px;display:grid;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:env(safe-area-inset-top)}
+.top h1{margin:0;font-size:22px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;margin-top:2px}
+.chip:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.on{background:var(--okb);color:var(--ok)}.off{background:var(--badb);color:var(--bad)}.wait{background:var(--warnb);color:var(--warn)}
+.bat{display:flex;align-items:center;gap:7px;font:13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.cell{width:34px;height:16px;border:2px solid var(--ink);border-radius:3px;padding:1px;position:relative}
+.cell:after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:6px;background:var(--ink)}
+.cell span{display:block;height:100%;background:var(--ok)}
+.st{border-radius:12px;padding:10px 14px;background:var(--infob);color:var(--info)}
+.st b{display:block;font-size:20px;line-height:1.2}.st span{font-size:12.5px}
+.st.ok{background:var(--okb);color:var(--ok)}.st.warn{background:var(--warnb);color:var(--warn)}.st.bad{background:var(--badb);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:9px}
+.card h2{margin:0;font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 12px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.sm{font-size:13px;padding:6px 10px}button.dan{color:var(--bad)}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+canvas{display:block;width:100%;border-radius:6px;touch-action:none}
+.hint{margin:0;font-size:12.5px;color:var(--mut)}
+.form{display:grid;gap:8px;border:1px solid var(--acc);border-radius:10px;padding:10px}[hidden]{display:none!important}
+input[type=text],input[type=password],input[type=time]{font:inherit;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--card);color:var(--ink);min-width:0}
+input[type=text],input[type=password]{flex:1;width:100%}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.sw{display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;width:36px;height:21px;border-radius:99px;background:var(--line);position:relative;margin:0;cursor:pointer;flex:none}
+.sw input:after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:var(--ok)}.sw input:checked:after{left:17px}
+.room{display:grid;grid-template-columns:10px 1fr auto;gap:3px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.room:last-child{border-bottom:0}.room .c{width:10px;height:34px;border-radius:3px;grid-row:1/span 3}
+.room .n{font-weight:600}.room .n small{font-weight:400;color:var(--mut);margin-left:4px}
+.room .m{font-size:12px;color:var(--mut);grid-column:2}.room .a{grid-column:3;grid-row:1/span 3;display:grid;gap:6px;justify-items:end}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;width:fit-content;white-space:nowrap}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-ok{background:var(--okb);color:var(--ok)}.p-bad{background:var(--badb);color:var(--bad)}.p-warn{background:var(--warnb);color:var(--warn)}.p-run{background:var(--infob);color:var(--info)}.p-off{background:var(--bg);color:var(--mut)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.sum div{background:var(--bg);border-radius:10px;padding:8px 10px;display:grid;gap:2px}
+.sum b{font-size:14px}.sum span{font-size:12px;color:var(--mut)}
+.num{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto;margin:0 -14px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--nav);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:173px;border:0;border-radius:0;background:transparent;color:var(--mut);padding:10px 4px 9px;font-size:12.5px;display:grid;justify-items:center;gap:2px}
+nav button svg{width:22px;height:22px}
+nav button[aria-selected="true"]{color:var(--acc);font-weight:600}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:9px 14px;border-radius:10px;font-size:13.5px;max-width:90vw;z-index:9;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.err{color:var(--bad);font-size:13px;margin:0}
+</style></head><body>
+<div class="app">
+<div class="top"><div><h1>RoboVac</h1><span class="chip wait" id="conn">Menghubungkan...</span></div><div class="bat"><span id="bp">-</span><div class="cell"><span id="bf"></span></div></div></div>
+
+<div class="card" id="offCard" hidden><h2>Tidak terhubung ke robot</h2>
+<p class="hint" id="offText">Sambungkan HP ke WiFi robot. Data di bawah adalah data terakhir yang tersimpan.</p>
+<div class="row"><button class="pri" id="bConn" type="button">Sambungkan ke WiFi RoboVac</button><button id="bRetry" type="button">Coba lagi</button></div></div>
+
+<!-- ============ BERANDA ============ -->
+<section id="tab-home" class="app" style="padding:0">
+<div class="st" id="st"><b id="stB">-</b><span id="stS"></span></div>
+<div class="card"><h2>Peta buatan robot</h2>
+<div class="row"><button class="sm" id="bMap" type="button">Mulai mapping</button><button class="sm" id="bDet" type="button">Deteksi otomatis</button></div>
+<canvas id="cv" tabindex="0" aria-label="Peta. Seret untuk menandai area ruang."></canvas>
+<p class="hint" id="hint"></p>
+<div class="form" id="fm" hidden><b id="fT" style="font-size:13px">Area baru</b>
+<label class="f" for="fN">Nama<input type="text" id="fN" maxlength="22"></label>
+<label class="sw" for="fW"><input type="checkbox" id="fW" role="switch" checked> Wajib dibersihkan</label>
+<div class="row"><button class="pri sm" id="fS" type="button">Simpan</button><button class="sm" id="fC" type="button">Batal</button><button class="sm dan" id="fD" type="button" hidden>Hapus area</button></div></div>
+</div>
+<div class="card"><h2>Ruang <span id="rc" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h2><div id="rl"></div></div>
+<div class="card"><h2>Otomatis</h2>
+<button class="pri" id="bAuto" type="button">Bersihkan otomatis</button>
+<div class="row"><label class="sw" for="sOn"><input type="checkbox" id="sOn" role="switch"> Jadwal harian</label><input type="time" id="sT" value="09:00" aria-label="Jam jadwal"></div>
+<p class="hint" id="sN"></p>
+<button class="dan" id="bStop" type="button">Hentikan &amp; kembali ke dock</button></div>
+<p class="err" id="er"></p>
+</section>
+
+<!-- ============ RIWAYAT ============ -->
+<section id="tab-hist" class="app" style="padding:0" hidden>
+<div class="card"><h2>Ringkasan per ruang</h2><div class="sum" id="sum"></div></div>
+<div class="card"><h2>Database pembersihan <span id="hc" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h2>
+<div class="row"><label class="f" for="hf" style="flex:1">Ruang<select id="hf"><option value="">Semua ruang</option></select></label></div>
+<div class="tw"><table><thead><tr><th>Waktu</th><th>Ruang</th><th>Durasi</th><th>Cakupan</th><th>Baterai</th><th>Status</th></tr></thead><tbody id="hb"></tbody></table></div>
+<p class="hint" id="hEmpty">Belum ada data. Riwayat dari robot disimpan di HP setiap kali terhubung.</p>
+<div class="row"><button id="bCsv" type="button">Simpan CSV ke Download</button><button id="bShare" type="button">Bagikan</button><button class="dan" id="bClr" type="button">Hapus riwayat di HP</button></div>
+<p class="hint">Robot hanya menyimpan 30 sesi terakhir. Aplikasi menyimpan semuanya di HP.</p>
+</div>
+</section>
+
+<!-- ============ PENGATURAN ============ -->
+<section id="tab-set" class="app" style="padding:0" hidden>
+<div class="card"><h2>Koneksi robot</h2>
+<label class="f" for="cIp">Alamat robot<input type="text" id="cIp" inputmode="url" value="192.168.4.1"></label>
+<label class="f" for="cSsid">Nama WiFi robot<input type="text" id="cSsid" value="RoboVac"></label>
+<label class="f" for="cPass">Sandi WiFi<input type="password" id="cPass" value="robovac123"></label>
+<div class="row"><button class="pri" id="cSave" type="button">Simpan</button><button id="cTest" type="button">Tes koneksi</button></div>
+<p class="hint" id="cMsg"></p></div>
+<div class="card"><h2>Notifikasi</h2>
+<label class="sw" for="nRoom"><input type="checkbox" id="nRoom" role="switch" checked> Saat ruang selesai dibersihkan</label>
+<label class="sw" for="nBat"><input type="checkbox" id="nBat" role="switch" checked> Saat baterai lemah (≤ 20%)</label>
+<label class="sw" for="nMap"><input type="checkbox" id="nMap" role="switch" checked> Saat peta selesai dibuat</label>
+<p class="hint">Notifikasi muncul selama aplikasi terbuka atau berjalan di latar.</p></div>
+<div class="card"><h2>Tentang</h2><p class="hint" id="about">RoboVac 1.0 · aplikasi untuk robot vacuum ESP32 (Politeknik Negeri Balikpapan).</p></div>
+</section>
+</div>
+
+<nav role="tablist" aria-label="Menu">
+<button role="tab" id="t-home" aria-selected="true" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Robot</button>
+<button role="tab" id="t-hist" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Riwayat</button>
+<button role="tab" id="t-set" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Pengaturan</button>
+</nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var A=window.Android||null;           // jembatan ke kode Android (MainActivity.java)
+var COL=['#2f7dd1','#d0631c','#1d8348','#8e44ad','#b7791f','#c0392b','#16a085','#7f8c8d'];
+var RS={KOTOR:['p-warn','Belum dibersihkan'],MEMBERSIHKAN:['p-run','Sedang dibersihkan'],BERSIH:['p-ok','Bersih'],BELUM_BERSIH:['p-bad','Belum bersih']};
+var RE={SELESAI:'semua syarat terpenuhi',CAKUPAN_KURANG:'cakupan < 95%',MASIH_KOTOR:'debu masih tebal',BATERAI_LEMAH:'baterai lemah',DIHENTIKAN:'dihentikan'};
+var S=null,MAP=null,ROOMS=[],ver={m:-1,r:-1,l:-1},drag=null,edit=null,scale=40,dpr=window.devicePixelRatio||1;
+var online=false,fails=0,prevRooms={},batWarned=false,prevMapDone=null;
+var cv=$('cv'),cx=cv.getContext('2d'),off=document.createElement('canvas'),ox=off.getContext('2d');
+
+// ---------- penyimpanan lokal (database riwayat di HP)
+function load(k,d){try{var v=localStorage.getItem('rv_'+k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem('rv_'+k,JSON.stringify(v))}catch(e){}}
+var HIST=load('hist',[]),CFG=load('cfg',{ip:'192.168.4.1',ssid:'RoboVac',pass:'robovac123',nRoom:true,nBat:true,nMap:true});
+if(A&&A.getSetting){var ip=A.getSetting('ip');if(ip)CFG.ip=ip;var ss=A.getSetting('ssid');if(ss)CFG.ssid=ss;var pw=A.getSetting('pass');if(pw)CFG.pass=pw}
+
+// ---------- komunikasi ke robot
+var pend={},seq=0;
+window.__resp=function(id,status,body){var p=pend[id];if(!p)return;delete pend[id];
+ if(status!==200){p.rej(new Error(status?('HTTP '+status):'tidak terhubung'));return}
+ var t=body.charAt(0);if(t==='{'||t==='['){try{p.res(JSON.parse(body))}catch(e){p.rej(e)}}else p.res(body)};
+function api(path){
+ if(A)return new Promise(function(res,rej){var id=++seq;pend[id]={res:res,rej:rej};A.request(id,CFG.ip,path);
+  setTimeout(function(){if(pend[id]){delete pend[id];rej(new Error('waktu habis'))}},4000)});
+ return fetch((location.protocol==='http:'&&location.hostname===CFG.ip?'':'http://'+CFG.ip)+path).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);
+  var ct=r.headers.get('content-type')||'';return ct.indexOf('json')>=0?r.json():r.text()})}
+function notify(t,b){if(A&&A.notify)A.notify(t,b);else toast(t+': '+b)}
+function toast(m){var e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},3200)}
+function f1(n){return Number(n).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})}
+function hm(t){return new Date(t*1000).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+function dt(t){var d=new Date(t*1000);return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'})+' '+hm(t)}
+function mmss(s){s=Math.round(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function rgb(h){h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+function color(r){return COL[(r.id-1)%COL.length]}
+function busy(){return online&&S&&S.mode==='CLEANING'}
+
+// ---------- tab
+['home','hist','set'].forEach(function(t){$('t-'+t).onclick=function(){['home','hist','set'].forEach(function(u){$('tab-'+u).hidden=u!==t;$('t-'+u).setAttribute('aria-selected',u===t?'true':'false')});
+ if(t==='home'){size();draw()}if(t==='hist')renderHist();window.scrollTo(0,0)}});
+
+// ---------- peta
+function size(){if(!MAP||!cv.parentElement.clientWidth)return;var w=cv.parentElement.clientWidth-28;scale=w/(MAP.w*MAP.c);cv.width=Math.round(w*dpr);cv.height=Math.round(MAP.h*MAP.c*scale*dpr);cv.style.height=(MAP.h*MAP.c*scale)+'px'}
+function parseMap(t){if(!t||t.indexOf('\n')<0)return;var nl=t.indexOf('\n'),h=t.slice(0,nl).split(' ').map(Number);var m={w:h[0],h:h[1],c:h[2],dx:h[3],dy:h[4],cells:t.slice(nl+1)};
+ var sz=!MAP||MAP.w!==m.w||MAP.h!==m.h;MAP=m;off.width=m.w;off.height=m.h;if(sz)size();
+ var img=ox.createImageData(m.w,m.h),d=img.data,U=rgb(css('--unk')),F=rgb(css('--free')),O=rgb(css('--occ'));
+ for(var k=0;k<m.w*m.h;k++){var v=parseInt(m.cells[k]||'0',16),s=v&3,c=s===2?O:(s===1?F:U),r=c[0],g=c[1],b=c[2];
+  if(s===1&&(v&8)){r=(r+2*208)/3;g=(g+2*99)/3;b=(b+2*28)/3}else if(s===1&&(v&4)){r=(3*r+29)/4;g=(3*g+131)/4;b=(3*b+72)/4}
+  d[k*4]=r;d[k*4+1]=g;d[k*4+2]=b;d[k*4+3]=255}
+ ox.putImageData(img,0,0)}
+function draw(){if(!MAP)return;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.imageSmoothingEnabled=false;
+ cx.drawImage(off,0,0,MAP.w*MAP.c*scale,MAP.h*MAP.c*scale);
+ ROOMS.forEach(function(r){var c=color(r),q=rgb(c),X=r.x0*scale,Y=r.y0*scale,w=(r.x1-r.x0)*scale,h=(r.y1-r.y0)*scale;
+  cx.fillStyle='rgba('+q[0]+','+q[1]+','+q[2]+',.16)';cx.fillRect(X,Y,w,h);cx.strokeStyle=c;cx.lineWidth=edit&&edit.id===r.id?3:1.6;cx.setLineDash(r.wajib?[]:[5,3]);cx.strokeRect(X+1,Y+1,w-2,h-2);cx.setLineDash([]);
+  cx.font='600 11px system-ui,sans-serif';var tw=Math.min(cx.measureText(r.name).width+8,w-6);cx.fillStyle=r.wajib?c:css('--mut');cx.fillRect(X+3,Y+3,tw,16);
+  cx.save();cx.beginPath();cx.rect(X+3,Y+3,tw,16);cx.clip();cx.fillStyle='#fff';cx.fillText(r.name,X+7,Y+15);cx.restore()});
+ if(drag&&drag.mv){var r=nr(drag);cx.setLineDash([5,4]);cx.strokeStyle=css('--acc');cx.lineWidth=2;cx.strokeRect(r.x0*scale,r.y0*scale,(r.x1-r.x0)*scale,(r.y1-r.y0)*scale);cx.setLineDash([]);
+  cx.fillStyle=css('--ink');cx.font='500 11px system-ui';cx.fillText(f1(r.x1-r.x0)+' x '+f1(r.y1-r.y0)+' m',r.x0*scale+4,r.y1*scale-5)}
+ cx.fillStyle=css('--ok');cx.fillRect(MAP.dx*scale-6,MAP.dy*scale+0.06*scale,12,4);
+ if(S){var x=S.x*scale,y=S.y*scale,rr=Math.max(4,0.103*scale);cx.save();cx.globalAlpha=online?1:.4;cx.translate(x,y);cx.rotate(S.th);cx.fillStyle='#eef1f4';cx.strokeStyle='#33404c';cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,rr,0,7);cx.fill();cx.stroke();
+  cx.fillStyle=css('--acc');cx.beginPath();cx.moveTo(rr*0.95,0);cx.lineTo(rr*0.4,-rr*0.45);cx.lineTo(rr*0.4,rr*0.45);cx.fill();cx.restore()}}
+function snap(v){return Math.round(v/0.05)*0.05}
+function pos(e){var b=cv.getBoundingClientRect();return[(e.clientX-b.left)/scale,(e.clientY-b.top)/scale]}
+function nr(d){return{x0:snap(Math.min(d.ax,d.bx)),x1:snap(Math.max(d.ax,d.bx)),y0:snap(Math.min(d.ay,d.by)),y1:snap(Math.max(d.ay,d.by))}}
+cv.addEventListener('pointerdown',function(e){if(!online||!S||!S.mapDone||busy())return;var p=pos(e);drag={ax:p[0],ay:p[1],bx:p[0],by:p[1],mv:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);drag.bx=p[0];drag.by=p[1];if(Math.hypot(drag.bx-drag.ax,drag.by-drag.ay)>0.2)drag.mv=true;draw()});
+cv.addEventListener('pointerup',function(){var d=drag;drag=null;if(!d)return;
+ if(!d.mv){var hit=ROOMS.slice().reverse().find(function(r){return d.ax>=r.x0&&d.ax<=r.x1&&d.ay>=r.y0&&d.ay<=r.y1});if(hit)openF(hit);draw();return}
+ var r=nr(d);if(r.x1-r.x0<0.3||r.y1-r.y0<0.3){draw();return}openF(null,r);draw()});
+function nextName(){var n=1,u={};ROOMS.forEach(function(r){u[r.name]=1});while(u['Ruang '+n])n++;return 'Ruang '+n}
+function openF(r,rect){edit=r?{id:r.id}:{id:null,rect:rect};var q=r||rect;$('fm').hidden=false;$('fT').textContent=(r?'Ubah area':'Area baru')+' · '+f1(q.x1-q.x0)+' x '+f1(q.y1-q.y0)+' m';
+ $('fN').value=r?r.name:nextName();$('fW').checked=r?!!r.wajib:true;$('fD').hidden=!r;$('fN').focus()}
+function closeF(){edit=null;$('fm').hidden=true;draw()}
+$('fC').onclick=closeF;
+$('fS').onclick=function(){var n=encodeURIComponent($('fN').value.trim()||nextName()),w=$('fW').checked?1:0,p;
+ if(edit.id)p='/api/room?op=edit&id='+edit.id+'&name='+n+'&wajib='+w;
+ else{var r=edit.rect;p='/api/room?op=add&name='+n+'&wajib='+w+'&x0='+r.x0.toFixed(2)+'&y0='+r.y0.toFixed(2)+'&x1='+r.x1.toFixed(2)+'&y1='+r.y1.toFixed(2)}
+ cmd(p);closeF()};
+$('fD').onclick=function(){cmd('/api/room?op=del&id='+edit.id);closeF()};
+function cmd(p){return api(p).then(function(r){$('er').textContent=r&&r.ok===0?r.err:'';tick()}).catch(function(e){$('er').textContent='Gagal mengirim perintah: '+e.message})}
+function twoTap(btn,label,ask,fn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;fn();return}btn.dataset.sure=1;btn.textContent=ask;setTimeout(function(){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label}},4000)}
+$('bMap').onclick=function(){if(!ROOMS.length)cmd('/api/cmd?c=map');else twoTap(this,'Mulai mapping','Yakin? Area ruang akan dihapus',function(){cmd('/api/cmd?c=map')})};
+$('bDet').onclick=function(){cmd('/api/room?op=detect')};
+$('bAuto').onclick=function(){cmd('/api/cmd?c=auto')};
+$('bStop').onclick=function(){cmd('/api/cmd?c=stop')};
+function saveSched(){var t=$('sT').value.split(':');cmd('/api/sched?on='+($('sOn').checked?1:0)+'&hh='+(+t[0])+'&mm='+(+t[1]))}
+$('sOn').onchange=saveSched;$('sT').onchange=saveSched;
+
+// ---------- tampilan
+function renderRooms(){var box=$('rl');box.innerHTML='';var wj=ROOMS.filter(function(r){return r.wajib});
+ $('rc').textContent=ROOMS.length?wj.length+' dari '+ROOMS.length+' wajib':'';
+ if(!ROOMS.length)box.innerHTML='<p class="hint">'+(S&&S.mapDone?'Belum ada ruang. Seret kotak di peta, atau tekan Deteksi otomatis.':'Buat peta dulu.')+'</p>';
+ ROOMS.forEach(function(r){var st=RS[r.status]||RS.KOTOR;if(r.status==='KOTOR'&&!r.wajib)st=['p-off','Tidak dibersihkan'];
+  var m=r.last?dt(r.last.t)+' · cakupan '+f1(r.last.cakupan_persen)+'% · '+RE[r.last.alasan]:'Belum ada data';
+  var d=document.createElement('div');d.className='room';
+  d.innerHTML='<span class="c" style="background:'+color(r)+'"></span><div class="n">'+esc(r.name)+'<small>'+f1(r.luas_m2)+' m&sup2;</small></div><span class="pill '+st[0]+'">'+st[1]+'</span><div class="m">'+m+'</div>';
+  var a=document.createElement('div');a.className='a';
+  var l=document.createElement('label');l.className='sw';var cb=document.createElement('input');cb.type='checkbox';cb.setAttribute('role','switch');cb.checked=!!r.wajib;cb.id='w'+r.id;cb.disabled=!online;
+  cb.setAttribute('aria-label','Wajib dibersihkan: '+r.name);cb.onchange=function(){cmd('/api/room?op=edit&id='+r.id+'&wajib='+(cb.checked?1:0))};l.appendChild(cb);l.appendChild(document.createTextNode('Wajib'));
+  var b=document.createElement('button');b.type='button';b.className='sm';var run=r.status==='MEMBERSIHKAN';b.textContent=run?'Hentikan':'Bersihkan';
+  b.disabled=!online||!S||!S.mapDone||(S.mode==='MAPPING')||(busy()&&!run);b.onclick=function(){cmd(run?'/api/cmd?c=stop':'/api/cmd?c=clean&ids='+r.id)};
+  a.appendChild(l);a.appendChild(b);d.appendChild(a);box.appendChild(d)});
+ $('bAuto').textContent=wj.length?'Bersihkan otomatis ('+wj.map(function(r){return r.name}).join(', ')+')':'Bersihkan otomatis'}
+function renderStatus(){var s=S;if(!s){$('stB').textContent='Belum pernah terhubung';$('stS').textContent='Sambungkan HP ke WiFi robot.';return}
+ var b=s.bat;$('bp').textContent=b+'%';$('bf').style.width=b+'%';$('bf').style.background=b<=20?css('--bad'):(b<=40?css('--warn'):css('--ok'));
+ var c=$('conn');c.className='chip '+(online?'on':'off');c.textContent=online?'Terhubung · '+f1(s.v)+' V':'Tidak terhubung';
+ var big,small,cls='',wj=ROOMS.filter(function(r){return r.wajib}),clean=wj.length&&wj.every(function(r){return r.status==='BERSIH'});
+ if(!online){big='Data terakhir';small='Diperbarui '+(load('seen',0)?dt(load('seen',0)):'-');cls='warn'}
+ else if(s.mode==='MAPPING'){big='Memetakan rumah...';small=f1(s.known_m2)+' m² lantai dikenal · '+s.scans+' pindaian'}
+ else if(s.mode==='CLEANING'&&s.job){big='Membersihkan '+s.job.room;small='Ruang '+s.job.index+'/'+s.job.total+' · lintasan '+s.job.pass+' · cakupan '+f1(s.job.cov*100)+'%'}
+ else if(s.mode==='RETURNING'){big='Kembali ke dock';small=s.msg}
+ else{big=s.mode==='CHARGING'?'Mengisi daya di dock':(s.mapDone?'Siaga di dock':'Belum ada peta');
+  small=!s.mapDone?'Tekan Mulai mapping.':(!ROOMS.length?'Peta siap. Tandai ruang di peta.':(clean?'Semua ruang wajib bersih.':(wj.length?'Belum bersih: '+wj.filter(function(r){return r.status!=='BERSIH'}).map(function(r){return r.name}).join(', '):'Tidak ada ruang wajib.')));
+  cls=clean?'ok':(s.mapDone&&!ROOMS.length?'warn':'')}
+ $('st').className='st '+cls;$('stB').textContent=big;$('stS').textContent=small;
+ var dis=!online;$('bMap').disabled=dis||s.mode==='MAPPING'||busy();$('bDet').disabled=dis||!s.mapDone||busy()||s.mode==='MAPPING';
+ $('bAuto').disabled=dis||!s.mapDone||busy()||s.mode==='MAPPING'||!wj.length;$('bStop').disabled=dis||!(busy()||s.mode==='MAPPING');$('sOn').disabled=dis;$('sT').disabled=dis;
+ $('hint').textContent=!online?'Peta terakhir yang tersimpan.':(!s.mapDone?(s.mode==='MAPPING'?'Robot sedang memetakan. Area bisa ditandai setelah selesai.':'Tekan Mulai mapping. Robot akan menjelajah dari dock.'):(busy()?'Area tidak bisa diubah saat robot membersihkan.':'Seret untuk membuat area. Ketuk area untuk ubah/hapus. Hijau = sudah disapu, oranye = debu tebal.'));
+ if(document.activeElement!==$('sT')){$('sOn').checked=!!s.sched.on;$('sT').value=('0'+s.sched.hh).slice(-2)+':'+('0'+s.sched.mm).slice(-2)}
+ $('sN').textContent=s.sched.on?'Setiap hari '+('0'+s.sched.hh).slice(-2)+':'+('0'+s.sched.mm).slice(-2)+': semua ruang wajib, lalu kembali ke dock.':'Membersihkan semua ruang wajib, lalu kembali ke dock.'}
+
+// ---------- riwayat (database di HP)
+function mergeLog(list){var have={};HIST.forEach(function(e){have[e.t+'_'+e.ruang_id]=1});var add=0;
+ list.forEach(function(e){var k=e.t+'_'+e.ruang_id;if(!have[k]){HIST.push(e);have[k]=1;add++}});
+ if(add){HIST.sort(function(a,b){return b.t-a.t});save('hist',HIST);if(!$('tab-hist').hidden)renderHist()}}
+function renderHist(){var f=$('hf'),cur=f.value,names={};HIST.forEach(function(e){names[e.ruang]=1});
+ f.innerHTML='<option value="">Semua ruang</option>'+Object.keys(names).sort().map(function(n){return '<option'+(n===cur?' selected':'')+'>'+esc(n)+'</option>'}).join('');
+ var rows=HIST.filter(function(e){return !cur||e.ruang===cur}),tb=$('hb');tb.innerHTML='';
+ $('hc').textContent=rows.length+' sesi';$('hEmpty').hidden=HIST.length>0;
+ rows.slice(0,300).forEach(function(e){var ok=e.status==='BERSIH',tr=document.createElement('tr');
+  tr.innerHTML='<td class="num">'+dt(e.t)+'</td><td>'+esc(e.ruang)+'</td><td class="num">'+mmss(e.durasi_detik)+'</td><td class="num">'+f1(e.cakupan_persen)+'%</td><td class="num">'+e.baterai_awal+'→'+e.baterai_persen+'%</td><td><span class="pill '+(ok?'p-ok">Bersih':'p-bad">Belum')+'</span></td>';tb.appendChild(tr)});
+ var sum=$('sum');sum.innerHTML='';var by={};HIST.forEach(function(e){(by[e.ruang]=by[e.ruang]||[]).push(e)});
+ Object.keys(by).sort().forEach(function(n){var L=by[n],last=L[0],ok=L.filter(function(e){return e.status==='BERSIH'}).length,avg=L.reduce(function(a,e){return a+e.cakupan_persen},0)/L.length;
+  var d=document.createElement('div');d.innerHTML='<b>'+esc(n)+'</b><span>Terakhir '+dt(last.t)+'</span><span>'+(last.status==='BERSIH'?'Bersih':'Belum bersih')+' · '+L.length+' sesi · '+ok+' bersih</span><span>Rata-rata cakupan '+f1(avg)+'%</span>';sum.appendChild(d)});
+ if(!HIST.length)sum.innerHTML='<p class="hint">Belum ada data.</p>'}
+$('hf').onchange=renderHist;
+function csv(){var h=['waktu','ruang','pemicu','durasi_detik','cakupan_persen','lintasan','luas_m2','baterai_awal','baterai_akhir','tegangan_v','tabrakan','status','alasan'];
+ var q=function(v){v=String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ return h.join(',')+'\n'+HIST.map(function(e){var d=new Date(e.t*1000),p=function(n){return('0'+n).slice(-2)};
+  return[d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()),e.ruang,e.pemicu,e.durasi_detik,e.cakupan_persen,e.lintasan,e.luas_m2,e.baterai_awal,e.baterai_persen,e.tegangan_v,e.tabrakan,e.status,e.alasan].map(q).join(',')}).join('\n')}
+$('bCsv').onclick=function(){if(!HIST.length){toast('Belum ada data');return}var name='robovac_riwayat.csv';
+ if(A&&A.saveFile){var r=A.saveFile(name,csv());toast(r||'Tersimpan di Download/'+name)}else{toast('Simpan file hanya tersedia di aplikasi Android')}};
+$('bShare').onclick=function(){if(!HIST.length){toast('Belum ada data');return}if(A&&A.shareText)A.shareText('Riwayat RoboVac',csv());else toast('Bagikan hanya tersedia di aplikasi Android')};
+$('bClr').onclick=function(){twoTap(this,'Hapus riwayat di HP','Yakin? Tekan sekali lagi',function(){HIST=[];save('hist',HIST);ver.l=-1;renderHist();toast('Riwayat di HP dihapus')})};
+
+// ---------- pengaturan
+$('cIp').value=CFG.ip;$('cSsid').value=CFG.ssid;$('cPass').value=CFG.pass;$('nRoom').checked=CFG.nRoom;$('nBat').checked=CFG.nBat;$('nMap').checked=CFG.nMap;
+$('cSave').onclick=function(){CFG.ip=$('cIp').value.trim()||'192.168.4.1';CFG.ssid=$('cSsid').value.trim()||'RoboVac';CFG.pass=$('cPass').value;save('cfg',CFG);
+ if(A&&A.setSetting){A.setSetting('ip',CFG.ip);A.setSetting('ssid',CFG.ssid);A.setSetting('pass',CFG.pass)}$('cMsg').textContent='Tersimpan.';fails=0;tick()};
+['nRoom','nBat','nMap'].forEach(function(k){$(k).onchange=function(){CFG[k]=$(k).checked;save('cfg',CFG)}});
+$('cTest').onclick=function(){$('cMsg').textContent='Menghubungi '+CFG.ip+'...';api('/api/status').then(function(s){$('cMsg').textContent='Terhubung. Baterai robot '+s.bat+'%.'}).catch(function(e){$('cMsg').textContent='Gagal: '+e.message+'. Pastikan HP tersambung ke WiFi '+CFG.ssid+'.'})};
+$('bConn').onclick=function(){if(A&&A.connectWifi){A.connectWifi(CFG.ssid,CFG.pass);$('offText').textContent='Meminta sambungan ke WiFi '+CFG.ssid+'... Setujui di jendela yang muncul.'}else $('offText').textContent='Buka pengaturan WiFi HP dan sambungkan ke '+CFG.ssid+'.'};
+$('bRetry').onclick=function(){fails=0;tick()};
+window.__wifi=function(state){if(state==='connected'){toast('Tersambung ke WiFi robot');fails=0;tick()}else if(state==='failed')$('offText').textContent='Gagal tersambung. Pastikan robot menyala dan nama/sandi WiFi benar di Pengaturan.'};
+
+// ---------- notifikasi dari perubahan status
+function watch(newRooms){if(CFG.nRoom)newRooms.forEach(function(r){var p=prevRooms[r.id];
+  if(p==='MEMBERSIHKAN'&&(r.status==='BERSIH'||r.status==='BELUM_BERSIH'))notify(r.name+(r.status==='BERSIH'?' bersih':' belum bersih'),r.last?'Cakupan '+f1(r.last.cakupan_persen)+'% · '+RE[r.last.alasan]:'')});
+ prevRooms={};newRooms.forEach(function(r){prevRooms[r.id]=r.status})}
+
+// ---------- polling
+var polling=false,lastMap=0;
+function setOnline(v){var was=online;online=v;$('offCard').hidden=v;if(v&&!was){api('/api/time?t='+Math.floor(Date.now()/1000)+'&tz='+(-new Date().getTimezoneOffset())).catch(function(){})}}
+function tick(){if(polling)return;polling=true;
+ api('/api/status').then(function(s){S=s;fails=0;setOnline(true);save('status',s);save('seen',Math.floor(Date.now()/1000));
+  if(CFG.nBat&&s.bat<=20&&!batWarned){batWarned=true;notify('Baterai robot lemah',s.bat+'% · robot akan kembali ke dock')}if(s.bat>30)batWarned=false;
+  if(CFG.nMap&&prevMapDone===0&&s.mapDone)notify('Peta selesai','Tandai Ruang 1, Ruang 2, dst. di aplikasi');prevMapDone=s.mapDone;
+  var p=[];
+  if(s.roomsVer!==ver.r){ver.r=s.roomsVer;p.push(api('/api/rooms').then(function(r){watch(r);ROOMS=r;save('rooms',r)}))}
+  if(s.logVer!==ver.l){ver.l=s.logVer;p.push(api('/api/log').then(mergeLog))}
+  var now=Date.now();if(s.mapVer!==ver.m&&(now-lastMap>1500||!MAP)){ver.m=s.mapVer;lastMap=now;p.push(api('/api/map').then(function(t){parseMap(t);save('map',t)}))}
+  return Promise.all(p)}).then(function(){$('er').textContent=''})
+ .catch(function(){fails++;if(fails>=2)setOnline(false)})
+ .then(function(){polling=false;renderStatus();renderRooms();draw()})}
+// data terakhir saat aplikasi dibuka tanpa koneksi
+S=load('status',null);ROOMS=load('rooms',[]);(function(){var m=load('map',null);if(m)parseMap(m)})();
+ROOMS.forEach(function(r){prevRooms[r.id]=r.status});
+renderStatus();renderRooms();renderHist();
+window.addEventListener('resize',function(){size();draw()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+tick();setInterval(function(){if(!document.hidden||A)tick()},1000);
+})();
+</script></body></html>
