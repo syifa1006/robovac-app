@@ -112,12 +112,20 @@ nav button[aria-selected="true"]{color:var(--acc);font-weight:600}
 <label class="f" for="cPass">Sandi WiFi<input type="password" id="cPass" value="robovac123"></label>
 <div class="row"><button class="pri" id="cSave" type="button">Simpan</button><button id="cTest" type="button">Tes koneksi</button></div>
 <p class="hint" id="cMsg"></p></div>
+<div class="card"><h2>Tes gerak robot</h2>
+<p class="hint">Robot akan maju 0,5 m lalu kembali ke dock. Letakkan robot di lantai datar dengan ruang kosong di depannya, dan pastikan baterai terisi.</p>
+<div class="row"><button class="pri" id="bTest" type="button">Tes gerak sekarang</button></div>
+<p class="hint" id="tRes">Belum ada tes.</p></div>
+<div class="card"><h2>Tes scan dan bersihkan</h2>
+<p class="hint">Scan membaca sensor di posisi robot sekarang tanpa bergerak. Bersihkan lintasan menggerakkan robot maju 0,5 m sambil membersihkan, lalu kembali ke dock.</p>
+<div class="row"><button id="bScan" type="button">Tes scan</button><button id="bClean" type="button">Tes bersihkan lintasan</button></div>
+<p class="hint" id="tRes2">Belum ada tes.</p></div>
 <div class="card"><h2>Notifikasi</h2>
 <label class="sw" for="nRoom"><input type="checkbox" id="nRoom" role="switch" checked> Saat ruang selesai dibersihkan</label>
 <label class="sw" for="nBat"><input type="checkbox" id="nBat" role="switch" checked> Saat baterai lemah (≤ 20%)</label>
 <label class="sw" for="nMap"><input type="checkbox" id="nMap" role="switch" checked> Saat peta selesai dibuat</label>
 <p class="hint">Notifikasi muncul selama aplikasi terbuka atau berjalan di latar.</p></div>
-<div class="card"><h2>Tentang</h2><p class="hint" id="about">RoboVac 1.1 · aplikasi untuk robot vacuum ESP32 (Politeknik Negeri Balikpapan).</p></div>
+<div class="card"><h2>Tentang</h2><p class="hint" id="about">RoboVac 1.2 · aplikasi untuk robot vacuum ESP32 (Politeknik Negeri Balikpapan).</p></div>
 </section>
 </div>
 
@@ -306,6 +314,14 @@ $('cIp').value=CFG.ip;$('cSsid').value=CFG.ssid;$('cPass').value=CFG.pass;$('nRo
 $('cSave').onclick=function(){CFG.ip=$('cIp').value.trim()||'192.168.4.1';CFG.ssid=$('cSsid').value.trim()||'RoboVac';CFG.pass=$('cPass').value;save('cfg',CFG);
  if(A&&A.setSetting){A.setSetting('ip',CFG.ip);A.setSetting('ssid',CFG.ssid);A.setSetting('pass',CFG.pass)}$('cMsg').textContent='Tersimpan.';fails=0;tick()};
 ['nRoom','nBat','nMap'].forEach(function(k){$(k).onchange=function(){CFG[k]=$(k).checked;save('cfg',CFG)}});
+function renderTest(t){if(!t)return;var jn=t.jenis||'gerak',el=$(jn==='gerak'?'tRes':'tRes2');if(!el)return;
+ if(t.state==='running'){el.textContent=jn==='bersih'?'Tes berjalan: robot membersihkan lintasan 0,5 m lalu kembali ke dock...':'Tes berjalan: robot maju 0,5 m lalu kembali ke dock...';return}
+ if(t.state==='done'){var ok=t.ok,lbl=jn==='scan'?(ok?'SCAN BERHASIL':'SCAN GAGAL'):jn==='bersih'?(ok?'LINTASAN BERSIH':'LINTASAN TIDAK BERSIH'):(ok?'BERGERAK':'TIDAK BERGERAK');
+  el.innerHTML='<b style="color:'+(ok?'#16a34a':'#dc2626')+'">'+lbl+'</b> · '+t.msg+(t.ultrasonik>=0?' · ultrasonik '+Math.round(t.ultrasonik)+' cm':'')}
+}
+$('bTest').onclick=function(){$('tRes').textContent='Tes dikirim...';cmd('/api/cmd?c=test')};
+$('bScan').onclick=function(){$('tRes2').textContent='Tes scan dikirim...';cmd('/api/cmd?c=scan')};
+$('bClean').onclick=function(){$('tRes2').textContent='Tes bersihkan dikirim...';cmd('/api/cmd?c=testclean')};
 $('cTest').onclick=function(){$('cMsg').textContent='Menghubungi '+CFG.ip+'...';api('/api/status').then(function(s){$('cMsg').textContent='Terhubung. Baterai robot '+s.bat+'%.'}).catch(function(e){$('cMsg').textContent='Gagal: '+e.message+'. Pastikan HP tersambung ke WiFi '+CFG.ssid+'.'})};
 $('bConn').onclick=function(){if(A&&A.connectWifi){A.connectWifi(CFG.ssid,CFG.pass);$('offText').textContent='Meminta sambungan ke WiFi '+CFG.ssid+'... Setujui di jendela yang muncul.'}else $('offText').textContent='Buka pengaturan WiFi HP dan sambungkan ke '+CFG.ssid+'.'};
 $('bRetry').onclick=function(){fails=0;tick()};
@@ -321,6 +337,7 @@ var polling=false,lastMap=0;
 function setOnline(v){var was=online;online=v;$('offCard').hidden=v;if(v&&!was){api('/api/time?t='+Math.floor(Date.now()/1000)+'&tz='+(-new Date().getTimezoneOffset())).catch(function(){})}}
 function tick(){if(polling)return;polling=true;
  api('/api/status').then(function(s){S=s;fails=0;setOnline(true);save('status',s);save('seen',Math.floor(Date.now()/1000));
+  renderTest(s.test);
   if(CFG.nBat&&s.bat<=20&&!batWarned){batWarned=true;notify('Baterai robot lemah',s.bat+'% · robot akan kembali ke dock')}if(s.bat>30)batWarned=false;
   if(CFG.nMap&&prevMapDone===0&&s.mapDone)notify('Peta selesai','Tandai Ruang 1, Ruang 2, dst. di aplikasi');prevMapDone=s.mapDone;
   var p=[];
